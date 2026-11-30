@@ -30,6 +30,7 @@ const queryKeysList = [
   "CLIENTS_HISTORY",
   "CLIENTS_RETURNING_HISTORY",
   "CLIENTS_REVENUE_CONCENTRATION_HISTORY",
+  "CLIENTS_LIST",
 ] as const satisfies string[];
 
 export const QueryKeys = Object.fromEntries(

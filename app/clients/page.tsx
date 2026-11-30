@@ -25,6 +25,7 @@ import { ReturningClientsCard } from "./components/returning-clients-card";
 import { ReturningClientsOverTimeCard } from "./components/returning-clients-over-time-card";
 import { TotalClientsCard } from "./components/total-clients-card";
 import { ConcentrationOfRevenueCard } from "./components/concentration-of-revenue-card";
+import { ClientsListCard } from "./components/clients-list-card";
 
 export default async function ClientsPage() {
   cacheLife("minutes");
@@ -75,6 +76,7 @@ export default async function ClientsPage() {
                 <DatasetsPerClientOverTimeCard className="col-span-2" />
                 <ReturningClientsOverTimeCard className="col-span-2" />
                 <ConcentrationOfRevenueCard className="col-span-2" />
+                <ClientsListCard className="col-span-2 xl:col-span-4" />
               </div>
             </Container>
           </main>

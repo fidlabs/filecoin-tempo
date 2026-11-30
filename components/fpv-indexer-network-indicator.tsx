@@ -6,7 +6,7 @@ import {
   filecoinMainnetChainId,
 } from "@/lib/constants";
 import { ReactNode } from "react";
-import { ExplorerActionsMenu } from "./explorer-actions-menu";
+import { FpvIndexerExplorerActionsMenu } from "./fpv-indexer-explorer-actions-menu";
 import { Button } from "./ui/button";
 import {
   Popover,
@@ -41,7 +41,10 @@ export function FpvIndexerNetworkIndicator() {
       "Indexed To",
       <div key="indexed-tipset" className="flex items-center">
         {data.indexedUpTo}
-        <ExplorerActionsMenu variant="tipset" input={data.indexedUpTo} />
+        <FpvIndexerExplorerActionsMenu
+          variant="tipset"
+          input={data.indexedUpTo}
+        />
       </div>,
     ],
     ["Version", data.version],

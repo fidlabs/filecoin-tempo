@@ -26,6 +26,18 @@ const responseServiceKey = z.enum([
 export type ResponseServiceKey = z.infer<typeof responseServiceKey>;
 
 // Schemas
+const paginationParameters = z.object({
+  page: z.number().int().min(1).optional().transform(String),
+  limit: z.number().int().min(1).optional().transform(String),
+});
+export type PaginationParameters = z.input<typeof paginationParameters>;
+
+const paginationMetadata = z.object({
+  page: z.number().int().min(1),
+  pagesCount: z.number().int().min(1),
+  totalCount: z.number().int().min(0),
+});
+
 const storageProvidersStatisticsParameters = z.object({
   period: period.optional(),
   service: service.optional(),
@@ -212,6 +224,23 @@ export type RevenueConcentrationHistory = z.infer<
   typeof revenueConcentrationHistory
 >;
 
+const clientsListParameters = paginationParameters.extend({
+  service: service.optional(),
+});
+export type ClientsListParameters = z.input<typeof clientsListParameters>;
+
+const clientsList = z.object({
+  pagination: paginationMetadata,
+  data: z.array(
+    z.object({
+      clientAddress: z.string(),
+      datasetsCount: z.record(responseServiceKey, z.number().nullable()),
+      walletStatus: z.enum(["funded", "low_balance", "empty", "not_set_up"]),
+    })
+  ),
+});
+export type ClientsList = z.infer<typeof clientsList>;
+
 // Fetch methods
 export const fetchStorageProvidersStatistics = createJsonFetcher({
   url: createUrlBuilder({
@@ -281,4 +310,14 @@ export const fetchClientsRevenueConcentrationHistory = createJsonFetcher({
   }),
   schema: revenueConcentrationHistory,
   context: context("Revenue concentration history"),
+});
+
+export const fetchClientsList = createJsonFetcher({
+  url: createUrlBuilder({
+    url: "/clients",
+    base: HYPERION_API_URL,
+    searchParamsSchema: clientsListParameters,
+  }),
+  schema: clientsList,
+  context: context("Clients list"),
 });

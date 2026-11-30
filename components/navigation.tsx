@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { PanelRightCloseIcon, PanelRightOpenIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ReactNode, useState } from "react";
+import { ReactNode, Suspense, useState } from "react";
 import { FilecoinMark } from "./filecoin-mark";
 import { Button } from "./ui/button";
 import { Sheet, SheetContent } from "./ui/sheet";
@@ -53,12 +53,42 @@ export function TabNavigation() {
   );
 }
 
+function SheetNavigationLinks() {
+  const pathname = usePathname();
+
+  return (
+    <nav aria-label="Main navigation">
+      {navigation.map((item) => {
+        const isActive =
+          item.href === "/"
+            ? pathname === "/"
+            : pathname === item.href || pathname.startsWith(`${item.href}/`);
+
+        return (
+          <Link
+            aria-current={isActive ? "page" : undefined}
+            className={cn(
+              "block text-lg",
+              isActive
+                ? "bg-secondary px-3 py-2 font-medium text-secondary-foreground shadow-sm"
+                : "px-3 py-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            )}
+            href={item.href}
+            key={item.href}
+          >
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
 type SheetNaviagtionProps = {
   extras?: ReactNode[] | undefined;
 };
 
 export function SheetNaviagtion({ extras }: SheetNaviagtionProps) {
-  const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
   if (navigation.length < 2) {
@@ -97,31 +127,10 @@ export function SheetNaviagtion({ extras }: SheetNaviagtionProps) {
             <PanelRightCloseIcon />
           </Button>
         </div>
-        <nav aria-label="Main navigation">
-          {navigation.map((item) => {
-            const isActive =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname === item.href ||
-                  pathname.startsWith(`${item.href}/`);
 
-            return (
-              <Link
-                aria-current={isActive ? "page" : undefined}
-                className={cn(
-                  "block text-lg",
-                  isActive
-                    ? "bg-secondary px-3 py-2 font-medium text-secondary-foreground shadow-sm"
-                    : "px-3 py-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                )}
-                href={item.href}
-                key={item.href}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
+        <Suspense>
+          <SheetNavigationLinks />
+        </Suspense>
 
         {!!extras && extras.length > 0 && (
           <div className="mt-auto flex flex-col gap-2 p-6">{extras}</div>
