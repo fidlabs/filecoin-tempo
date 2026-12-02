@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.1](https://github.com/fidlabs/filecoin-tempo/compare/v0.4.0...v0.4.1) (2026-12-02)
+
+
+### Maintenance
+
+* **deps-dev:** bump cross-spawn from 7.0.6 to 7.1.2 ([#26](https://github.com/fidlabs/filecoin-tempo/issues/26)) ([d1cafb3](https://github.com/fidlabs/filecoin-tempo/commit/d1cafb325ad63e8a96825d1bc1b744752a91575c))
+* **deps:** bump minimatch, typescript-eslint and shadcn ([#27](https://github.com/fidlabs/filecoin-tempo/issues/27)) ([ff0c5da](https://github.com/fidlabs/filecoin-tempo/commit/ff0c5da82ea649e681bcebfa2328a44c7b0506ac))
+
 ## [0.4.0](https://github.com/fidlabs/filecoin-tempo/compare/v0.3.1...v0.4.0) (2026-12-02)
 
 
