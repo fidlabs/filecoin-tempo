@@ -4,7 +4,7 @@ import { Container } from "@/components/container";
 import { FilecoinMark } from "@/components/filecoin-mark";
 import { SheetNaviagtion, TabNavigation } from "@/components/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { ReactNode } from "react";
+import { ReactNode, Suspense } from "react";
 
 export type HeaderProps = {
   extras?: ReactNode[];
@@ -28,7 +28,9 @@ export function Header({ extras }: HeaderProps) {
           </span>
         </Link>
 
-        <TabNavigation />
+        <Suspense>
+          <TabNavigation />
+        </Suspense>
 
         <div className="ml-auto flex items-center gap-2">
           {!!extras && extras.length > 0 && (

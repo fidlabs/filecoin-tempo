@@ -1,5 +1,6 @@
 import { Container } from "@/components/container";
-import { ExplorerActionsMenu } from "@/components/explorer-actions-menu";
+import { FpvIndexerExplorerActionsMenu } from "@/components/fpv-indexer-explorer-actions-menu";
+import { FpvIndexerNetworkIndicator } from "@/components/fpv-indexer-network-indicator";
 import { Header } from "@/components/header";
 import { QuarterContextProvider } from "@/components/quarter-context";
 import { QuarterSelector } from "@/components/quarter-selector";
@@ -14,15 +15,14 @@ import {
 import { fetchQuarters, fetchServiceOrchestrators } from "@/lib/fpv-indexer";
 import { objectToURLSearchParams, shortenAddress } from "@/lib/utils";
 import { pick } from "es-toolkit";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { type SearchParams } from "nuqs/server";
+import { AdmissionGate } from "./components/admission-gate";
 import { CalculatedQuarterlyVolume } from "./components/calculated-quarterly-volume";
 import { PaymentsTable } from "./components/payments-table";
 import { PostedQuarterlyVolume } from "./components/posted-quarterly-volume";
-import { AdmissionGate } from "./components/admission-gate";
-import { cacheLife } from "next/cache";
-import { FpvIndexerNetworkIndicator } from "@/components/fpv-indexer-network-indicator";
 
 type Props = {
   params: Promise<{
@@ -112,7 +112,7 @@ export default async function ServiceOrchestratorDetailsPage({
                   <h1 className="max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">
                     {shortenAddress(id)}
                   </h1>
-                  <ExplorerActionsMenu
+                  <FpvIndexerExplorerActionsMenu
                     variant="address"
                     input={id}
                     triggerButtonSize="icon-lg"

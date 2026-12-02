@@ -1,7 +1,7 @@
 "use client";
 
-import { ExplorerActionsMenu } from "@/components/explorer-actions-menu";
 import { FilecoinPayRailButtonLink } from "@/components/filecoin-pay-rail-button-link";
+import { FpvIndexerExplorerActionsMenu } from "@/components/fpv-indexer-explorer-actions-menu";
 import { TokenValue } from "@/components/token-value";
 import { Button } from "@/components/ui/button";
 import {
@@ -69,7 +69,7 @@ const columns = columnHelper.columns([
       return (
         <div className="flex items-center gap-x-1">
           <span className="font-mono">{shortenAddress(address)}</span>
-          <ExplorerActionsMenu variant="address" input={address} />
+          <FpvIndexerExplorerActionsMenu variant="address" input={address} />
         </div>
       );
     },
@@ -82,7 +82,7 @@ const columns = columnHelper.columns([
       return (
         <div className="flex items-center gap-x-1">
           <span className="tabular-nums">{epoch}</span>
-          <ExplorerActionsMenu variant="tipset" input={epoch} />
+          <FpvIndexerExplorerActionsMenu variant="tipset" input={epoch} />
         </div>
       );
     },
@@ -103,7 +103,7 @@ const columns = columnHelper.columns([
       return (
         <div className="flex items-center gap-x-1">
           <span className="font-mono">{shortenAddress(hash)}</span>
-          <ExplorerActionsMenu variant="transaction" input={hash} />
+          <FpvIndexerExplorerActionsMenu variant="transaction" input={hash} />
         </div>
       );
     },
@@ -122,7 +122,7 @@ const columns = columnHelper.columns([
       return (
         <div className="flex items-center gap-x-1">
           <span className="font-mono">{shortenAddress(address)}</span>
-          <ExplorerActionsMenu variant="address" input={address} />
+          <FpvIndexerExplorerActionsMenu variant="address" input={address} />
         </div>
       );
     },
@@ -135,7 +135,7 @@ const columns = columnHelper.columns([
       return (
         <div className="flex items-center gap-x-1">
           <span className="font-mono">{shortenAddress(address)}</span>
-          <ExplorerActionsMenu variant="address" input={address} />
+          <FpvIndexerExplorerActionsMenu variant="address" input={address} />
         </div>
       );
     },
@@ -148,7 +148,7 @@ const columns = columnHelper.columns([
       return (
         <div className="flex items-center gap-x-1">
           <span className="font-mono">{shortenAddress(address)}</span>
-          <ExplorerActionsMenu variant="address" input={address} />
+          <FpvIndexerExplorerActionsMenu variant="address" input={address} />
         </div>
       );
     },
@@ -162,7 +162,7 @@ const columns = columnHelper.columns([
           <span className="font-mono">
             {row.original.tokenSymbol} ({row.original.tokenDecimals})
           </span>
-          <ExplorerActionsMenu
+          <FpvIndexerExplorerActionsMenu
             variant="address"
             input={row.original.tokenAddress}
           />
@@ -359,7 +359,7 @@ function PricingPopover({
       "Auction Tx",
       <div key="auction-tx" className="inline-flex items-center">
         <span>{shortenAddress(pricingPeriod.auctionTransactionHash)}</span>
-        <ExplorerActionsMenu
+        <FpvIndexerExplorerActionsMenu
           variant="transaction"
           input={pricingPeriod.auctionTransactionHash}
         />

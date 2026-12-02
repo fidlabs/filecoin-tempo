@@ -10,9 +10,10 @@ import {
 import { useDelayedFlag } from "@/hooks/use-delayed-flag";
 import { range } from "es-toolkit";
 import { Skeleton } from "./ui/skeleton";
-import { CSSProperties, ReactNode } from "react";
+import { type ComponentProps, type CSSProperties, ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
-export type AppTableContentProps = {
+export type AppTableContentProps = ComponentProps<"div"> & {
   emptyState?: (() => ReactNode) | ReactNode;
   error?: unknown;
   errorState?: (() => ReactNode) | ReactNode;
@@ -26,6 +27,7 @@ export type AppTableContentProps = {
 };
 
 export function AppTableContent({
+  className,
   emptyState,
   error,
   errorState,
@@ -33,6 +35,7 @@ export function AppTableContent({
   loadingSekeletonSizes,
   loadingDelayMs = 100,
   loadingRowHeight,
+  ...rest
 }: AppTableContentProps) {
   const table = useTableContext();
   const isLongLoading = useDelayedFlag(loading, loadingDelayMs);
@@ -47,7 +50,10 @@ export function AppTableContent({
     !showLoading && !showErrorState && table.getRowModel().rows.length === 0;
 
   return (
-    <div className="overflow-hidden rounded-md border">
+    <div
+      {...rest}
+      className={cn("overflow-hidden rounded-md border", className)}
+    >
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
