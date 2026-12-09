@@ -69,7 +69,7 @@ export function ReturningClientsCard() {
         <ServiceKpiCardHeading>Returning Clients</ServiceKpiCardHeading>
       </CardHeader>
       <ServiceKpiCardContent>
-        <ServiceKpiCardValue>{data ? value : null}</ServiceKpiCardValue>
+        <ServiceKpiCardValue value={data ? value : null} />
         <ServiceKpiCardChange change={change} />
         <ServiceKpiCardBreakdown values={breakdownValues} compact />
       </ServiceKpiCardContent>

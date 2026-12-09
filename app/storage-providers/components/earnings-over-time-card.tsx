@@ -23,10 +23,10 @@ import {
   EmptyHeader,
   EmptyMedia,
 } from "@/components/ui/empty";
+import { useFcssPaymentsHistory } from "@/hooks/use-fcss-payments-history";
 import { useHistoryPeriodContext } from "@/hooks/use-history-period-context";
 import { useServiceTypeContext } from "@/hooks/use-service-type-context";
-import { FcssPaymentsHistory, fetchFcssPaymentsHistory } from "@/lib/hyperion";
-import { createFetcherHook, QueryKeys } from "@/lib/swr";
+import { FcssPaymentsHistory } from "@/lib/hyperion";
 import {
   createChartDateFormatter,
   periodToHyperionWindowSize,
@@ -55,11 +55,6 @@ const Chart = createHorizontalChart<ChartEntry>()({
   Line,
 });
 
-const useHistory = createFetcherHook(
-  fetchFcssPaymentsHistory,
-  QueryKeys.FCSS_PAYMENTS_HISTORY
-);
-
 const usdFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
@@ -72,7 +67,11 @@ export function EarningsOverTimeCard(props: EarningsOverTimeCardProps) {
   const { historyPeriod } = useHistoryPeriodContext();
   const { serviceType } = useServiceTypeContext();
   const windowSize = periodToHyperionWindowSize(historyPeriod);
-  const { data, error, mutate: refetch } = useHistory({ windowSize });
+  const {
+    data,
+    error,
+    mutate: refetch,
+  } = useFcssPaymentsHistory({ windowSize });
 
   const formatXAxisTick = useMemo(
     () => createChartDateFormatter({ weekDisplay: "start", windowSize }),

@@ -90,7 +90,10 @@ export function ChartCardHeaderExtraValue({
   return (
     <span
       {...rest}
-      className={cn("text-lg leading-none font-bold sm:text-3xl", className)}
+      className={cn(
+        "text-lg leading-none font-bold tabular-nums sm:text-3xl",
+        className
+      )}
     >
       {!error && value !== null && value}
       {!error && value === null && (

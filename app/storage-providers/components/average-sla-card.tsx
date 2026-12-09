@@ -58,7 +58,7 @@ export function AverageSlaCard() {
           </p>
         ) : (
           <>
-            <ServiceKpiCardValue>{data ? value : null}</ServiceKpiCardValue>
+            <ServiceKpiCardValue value={data ? value : null} />
             <ServiceKpiCardChange change={change} />
           </>
         )}

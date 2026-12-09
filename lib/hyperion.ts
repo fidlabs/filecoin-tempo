@@ -1,7 +1,7 @@
 import z from "zod";
 import { createJsonFetcher } from "./data-fetching";
 import { createUrlBuilder } from "./url-builder";
-import { boolToString } from "./validation";
+import { boolToString, unitInterval, bigUint, uint53 } from "./validation";
 
 // Constants
 export const HYPERION_API_URL = process.env.NEXT_PUBLIC_HYPERION_API_URL;
@@ -10,6 +10,8 @@ export const HYPERION_API_URL = process.env.NEXT_PUBLIC_HYPERION_API_URL;
 function context(subsection: string): string {
   return `[HYPERION][${subsection}]`;
 }
+
+const order = z.enum(["asc", "desc"]);
 
 const period = z.enum(["30d", "90d", "1y", "all"]);
 
@@ -241,6 +243,235 @@ const clientsList = z.object({
 });
 export type ClientsList = z.infer<typeof clientsList>;
 
+const fcssProvidersListParameters = paginationParameters.extend({
+  providerId: z.string().optional(),
+  active: boolToString.optional(),
+});
+export type FcssProvidersListParameters = z.input<
+  typeof fcssProvidersListParameters
+>;
+
+const fcssProvidersList = z.object({
+  pagination: paginationMetadata,
+  data: z.array(
+    z.object({
+      providerId: z.string(),
+      status: z.enum(["active", "paused", "blocked", "degraded"]),
+      paused: z.boolean(),
+      blocked: z.boolean(),
+      availableBytes: bigUint,
+      committedBytes: bigUint,
+      pendingBytes: bigUint,
+      activeDealsCount: uint53,
+      registeredAtBlock: bigUint,
+      lastDealAt: z.iso.datetime().nullable(),
+      onboardedDatasetsCount: uint53,
+      averageSla: z.number().min(0).max(1).nullable(),
+    })
+  ),
+});
+export type FcssProvidersList = z.infer<typeof fcssProvidersList>;
+
+const fcssProviderStorageStatisticsParameters = z
+  .object({
+    providerId: z.string(),
+  })
+  .transform(({ providerId }) => {
+    return new URL(
+      `/po-rep/providers/${providerId}/storage-stats`,
+      HYPERION_API_URL
+    );
+  });
+export type FcssProviderStorageStatisticsParameters = z.input<
+  typeof fcssProviderStorageStatisticsParameters
+>;
+
+const fcssProviderStorageStatistics = z.object({
+  totalDealsCount: uint53,
+  onboardedDealsCount: uint53,
+  totalAvailableBytes: bigUint,
+  pendingBytes: bigUint,
+  committedBytes: bigUint,
+  onboardedBytes: bigUint,
+});
+export type FcssProviderStorageStatistics = z.infer<
+  typeof fcssProviderStorageStatistics
+>;
+
+const fcssOnboardedDataHistoryParameters = z.object({
+  windowSize: windowSize.optional(),
+  providerId: z.string().optional(),
+});
+export type FcssOnboardedDataHistoryParameters = z.input<
+  typeof fcssOnboardedDataHistoryParameters
+>;
+
+const fcssOnboardedDataHistory = z.array(
+  z.object({
+    date: z.iso.date(),
+    volume: bigUint,
+    cumulativeTotal: bigUint,
+  })
+);
+export type FcssOnboardedDataHistory = z.infer<typeof fcssOnboardedDataHistory>;
+
+const fcssDealsListParameters = paginationParameters.extend({
+  providerId: z.string().optional(),
+  clientAddress: z.string().optional(),
+  railState: z.enum(["idle", "active", "terminated", "finalized"]).optional(),
+  pieceCid: z.string().optional(),
+  activeOnly: boolToString.optional(),
+  sort: z
+    .enum([
+      "deal_idd",
+      "deal_size_bytes",
+      "predicted_deal_revenue",
+      "total_amount_settled",
+      "total_settlements_count",
+      "last_settlement_epoch",
+      "deal_created_at_epoch",
+    ])
+    .optional(),
+  order: order.optional(),
+});
+export type FcssDealsListParameters = z.input<typeof fcssDealsListParameters>;
+
+const fcssDealsList = z.object({
+  pagination: paginationMetadata,
+  data: z.array(
+    z.object({
+      dealId: z.coerce.bigint().min(1n),
+      providerId: z.string(),
+      clientAddress: z.string(),
+      dealState: z.enum([
+        "PROPOSED",
+        "ACCEPTED",
+        "ACTIVE",
+        "FINALIZED",
+        "REJECTED",
+        "EXPIRED",
+        "EARLY_TERMINATED",
+      ]),
+      dealType: z.enum(["NONE", "PUBLIC", "PRIVATE"]),
+      railId: z.coerce.bigint().min(1n).nullable(),
+      railState: z
+        .enum(["idle", "active", "terminated", "finalized"])
+        .nullable(),
+      active: z.boolean(),
+      tokenAddress: z.string().nullable(),
+      tokenSymbol: z.string().nullable(),
+      tokenDecimals: uint53.nullable(),
+      minRequiredRetrievability: unitInterval.nullable(),
+      minRequiredBandwidthMbps: z.number().min(1).nullable(),
+      maxRequiredLatencyMs: z.number().min(1).nullable(),
+      minRequiredIndexing: unitInterval.nullable(),
+      dealSizeBytes: bigUint,
+      isDataOnboarded: z.boolean(),
+      pricePerSectorPerMonthWei: bigUint,
+      predictedDealRevenueWei: bigUint,
+      totalSettledValueWei: bigUint.nullable(),
+      settlementsCount: uint53.nullable(),
+      lastSettlementAt: z.iso.datetime().nullable(),
+      dealCreatedAt: z.iso.datetime(),
+      dealCreatedAtEpoch: bigUint,
+    })
+  ),
+});
+export type FcssDealsList = z.infer<typeof fcssDealsList>;
+
+const fcssProviderComplianceStatisticsParameters = z
+  .object({
+    providerId: z.string(),
+  })
+  .transform(({ providerId }) => {
+    return new URL(
+      `/po-rep/providers/${providerId}/compliance-stats`,
+      HYPERION_API_URL
+    );
+  });
+export type FcssProviderComplianceStatisticsParameters = z.input<
+  typeof fcssProviderComplianceStatisticsParameters
+>;
+
+const fcssProviderComplianceStatistics = z.object({
+  totalDealsCount: uint53,
+  activeDealsCount: uint53,
+  compliantDealsPercentage: unitInterval.nullable(),
+  compliantDealsCount: uint53,
+  nonCompliantDealsCount: uint53,
+  unknownDealsCount: uint53,
+  nonCompliantDealsCountByIndicator: z.object({
+    retrievability: uint53,
+    latency: uint53,
+    bandwidth: uint53,
+    indexing: uint53.nullable(),
+  }),
+  averageSla: z.number().nullable(),
+  measurementsCount: uint53,
+  expectedMeasurementsCount: uint53,
+});
+export type FcssProviderComplianceStatistics = z.infer<
+  typeof fcssProviderComplianceStatistics
+>;
+
+const fcssSliComplianceHistoryParameters = z.object({
+  windowSize: windowSize.optional(),
+  providerId: z.string().optional(),
+  dealId: z.bigint().transform(String).optional(),
+});
+export type FcssSliComlianceHistoryParameters = z.input<
+  typeof fcssSliComplianceHistoryParameters
+>;
+
+const fcssSliComplianceHistoryEntry = z.intersection(
+  z.object({
+    date: z.iso.date(),
+    averageSla: z.number().nullable(),
+    measurementsCount: uint53,
+    expectedMeasurementsCount: uint53,
+  }),
+  z.record(
+    z.enum(["compliant", "nonCompliant", "unknown"]),
+    z.object({
+      providersCount: uint53,
+      providersPercentage: unitInterval,
+      dealsCount: uint53,
+      dealsPercentage: unitInterval,
+      totalDealsSize: bigUint,
+      totalDealsSizePercentage: unitInterval,
+    })
+  )
+);
+
+const fcssSliComplianceHistory = z.array(fcssSliComplianceHistoryEntry);
+export type FcssSliComplianceHistory = z.infer<typeof fcssSliComplianceHistory>;
+
+const fcssProviderEconomicsStatisticsParameters = z
+  .object({
+    providerId: z.string(),
+  })
+  .transform(({ providerId }) => {
+    return new URL(
+      `/po-rep/providers/${providerId}/economics-stats`,
+      HYPERION_API_URL
+    );
+  });
+export type FcssProviderEconomicsStatisticsParameters = z.input<
+  typeof fcssProviderEconomicsStatisticsParameters
+>;
+
+const fcssProviderEconomicsStatistics = z.object({
+  totalRailsCount: uint53,
+  activeRailsCount: uint53,
+  totalRevenueUSD: z.number(),
+  predictedRevenueUSD: z.number(),
+  totalSettledUSD: z.number(),
+  lastSettlementAt: z.iso.datetime().nullable(),
+});
+export type FcssProviderEconomicsStatistics = z.infer<
+  typeof fcssProviderEconomicsStatistics
+>;
+
 // Fetch methods
 export const fetchStorageProvidersStatistics = createJsonFetcher({
   url: createUrlBuilder({
@@ -320,4 +551,62 @@ export const fetchClientsList = createJsonFetcher({
   }),
   schema: clientsList,
   context: context("Clients list"),
+});
+
+export const fetchFcssProvidersList = createJsonFetcher({
+  url: createUrlBuilder({
+    url: "/po-rep/providers",
+    base: HYPERION_API_URL,
+    searchParamsSchema: fcssProvidersListParameters,
+  }),
+  schema: fcssProvidersList,
+  context: context("FCSS Providers list"),
+});
+
+export const fetchFcssProviderStorageStatistics = createJsonFetcher({
+  url: fcssProviderStorageStatisticsParameters.decode,
+  schema: fcssProviderStorageStatistics,
+  context: context("FCSS Provider storage stats"),
+});
+
+export const fetchFcssOnboardedDataHistory = createJsonFetcher({
+  url: createUrlBuilder({
+    url: "/po-rep/onboarded-data-history",
+    base: HYPERION_API_URL,
+    searchParamsSchema: fcssOnboardedDataHistoryParameters,
+  }),
+  schema: fcssOnboardedDataHistory,
+  context: context("FCSS Onboarded Data History"),
+});
+
+export const fetchFcssDealsList = createJsonFetcher({
+  url: createUrlBuilder({
+    url: "/po-rep/deals",
+    base: HYPERION_API_URL,
+    searchParamsSchema: fcssDealsListParameters,
+  }),
+  schema: fcssDealsList,
+  context: context("FCSS Deals list"),
+});
+
+export const fetchFcssProviderComplianceStatistics = createJsonFetcher({
+  url: fcssProviderComplianceStatisticsParameters.decode,
+  schema: fcssProviderComplianceStatistics,
+  context: context("FCSS Provider Compliance Stats"),
+});
+
+export const fetchFcssSliComplianceHistory = createJsonFetcher({
+  url: createUrlBuilder({
+    url: "/po-rep/sli-compliance-history",
+    base: HYPERION_API_URL,
+    searchParamsSchema: fcssSliComplianceHistoryParameters,
+  }),
+  schema: fcssSliComplianceHistory,
+  context: context("FCSS Compliance History"),
+});
+
+export const fetchFcssProviderEconomicsStatistics = createJsonFetcher({
+  url: fcssProviderEconomicsStatisticsParameters.decode,
+  schema: fcssProviderEconomicsStatistics,
+  context: context("Fcss Provider Economics Stats"),
 });
