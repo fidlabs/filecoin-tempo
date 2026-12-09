@@ -43,22 +43,39 @@ export function ServiceKpiCardHeading({
   ...rest
 }: ServiceKpiCardHeadingProps) {
   return (
-    <CardTitle {...rest} className={cn("text-sm", className)}>
+    <CardTitle
+      {...rest}
+      className={cn("text-sm text-muted-foreground", className)}
+    >
       {children}
     </CardTitle>
   );
 }
 
-export type ServiceKpiCardValueProps = HTMLAttributes<HTMLParagraphElement>;
+export type ServiceKpiCardValueProps = ComponentProps<"p"> & {
+  error?: string | boolean;
+  value: ReactNode;
+};
 
 export function ServiceKpiCardValue({
-  children,
   className,
+  error,
+  value,
   ...rest
 }: ServiceKpiCardValueProps) {
   return (
-    <p {...rest} className={cn("text-3xl font-semibold", className)}>
-      {children ?? <Skeleton as="span" className="h-lh w-[120px]" />}
+    <p
+      {...rest}
+      className={cn(
+        "text-3xl font-semibold tabular-nums",
+        !!error && "text-destructive",
+        className
+      )}
+    >
+      {!error
+        ? (value ?? <Skeleton as="span" className="h-lh w-[120px]" />)
+        : null}
+      {!!error ? (typeof error === "string" ? error : "Error") : null}
     </p>
   );
 }

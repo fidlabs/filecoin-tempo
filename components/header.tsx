@@ -13,7 +13,7 @@ export type HeaderProps = {
 export function Header({ extras }: HeaderProps) {
   return (
     <header className="sticky top-0 z-10 border-b border-border/70 bg-background/90 backdrop-blur">
-      <Container className="flex h-16 items-center gap-6">
+      <Container className="flex h-[var(--site-header-height)] items-center gap-6">
         <Link
           aria-label="Filecoin Dashboards home"
           className="flex shrink-0 items-center gap-2.5 text-foreground"

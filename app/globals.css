@@ -4,6 +4,10 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@utility scroll-mt-header {
+  scroll-margin-top: calc(var(--site-header-height) + 1rem);
+}
+
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: var(--font-sans);
@@ -48,6 +52,7 @@
 }
 
 :root {
+    --site-header-height: 4rem;
     --background: oklch(1 0 0);
     --foreground: oklch(0.148 0.004 228.8);
     --card: oklch(1 0 0);

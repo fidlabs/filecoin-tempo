@@ -26,6 +26,7 @@ import { AverageSlaCard } from "./components/average-sla-card";
 import { ProvidersOverTimeCard } from "./components/providers-over-time-card";
 import { ActiveProvidersOverTimeCard } from "./components/active-providers-over-time-card";
 import { EarningsOverTimeCard } from "./components/earnings-over-time-card";
+import { FcssProvidersListCard } from "@/components/fcss-providers-list-card";
 
 export default async function RootPage() {
   cacheLife("minutes");
@@ -73,9 +74,16 @@ export default async function RootPage() {
                 <ActiveProvidersCard />
                 <EarningsCard />
                 <AverageSlaCard />
-                <ProvidersOverTimeCard className="md:col-span-2" />
-                <ActiveProvidersOverTimeCard className="md:col-span-2" />
-                <EarningsOverTimeCard className="md:col-span-2" />
+                <ProvidersOverTimeCard className="col-span-2" />
+                <ActiveProvidersOverTimeCard className="col-span-2" />
+                <EarningsOverTimeCard className="col-span-2" />
+                <div className="col-span-2 flex items-center justify-center">
+                  <p className="text-sm text-muted-foreground">Coming Soon.</p>
+                </div>
+                <div className="col-span-2 flex items-center justify-center">
+                  <p className="text-sm text-muted-foreground">Coming Soon.</p>
+                </div>
+                <FcssProvidersListCard className="col-span-2" />
               </div>
             </Container>
           </main>

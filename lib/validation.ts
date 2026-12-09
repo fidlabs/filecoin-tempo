@@ -28,6 +28,12 @@ export function parseSchema<T>(
   return result.data;
 }
 
+// common types
+export const uint53 = z.number().int().nonnegative();
+export const bigUint = z.coerce.bigint().nonnegative();
+export const unitInterval = z.number().min(0).max(1);
+export const percent = z.number().min(0).max(100);
+
 // codecs
 export const boolToString = z.codec(z.boolean(), z.string(), {
   decode: (value) => (value === true ? "true" : "false"),

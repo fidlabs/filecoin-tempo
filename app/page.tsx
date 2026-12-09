@@ -1,6 +1,7 @@
 "use cache";
 
 import { Container } from "@/components/container";
+import { FcssProvidersListCard } from "@/components/fcss-providers-list-card";
 import { Header } from "@/components/header";
 import { HistoryPeriodContextProvider } from "@/components/history-period-context";
 import { HistoryPeriodTabs } from "@/components/history-period-tabs";
@@ -13,17 +14,9 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
 } from "@/components/ui/breadcrumb";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "@/components/ui/empty";
 import { supportedServices } from "@/lib/constants";
 import { last } from "es-toolkit";
-import { SparklesIcon } from "lucide-react";
 import { cacheLife } from "next/cache";
-import Link from "next/link";
 
 export default async function RootPage() {
   cacheLife("minutes");
@@ -60,16 +53,9 @@ export default async function RootPage() {
                 <PeriodChartResolutionInfo />
               </div>
 
-              <Empty className="pt-24">
-                <EmptyHeader>
-                  <SparklesIcon className="mb-6 text-yellow-500" size={36} />
-                  <EmptyTitle>Exciting things are coming soon!</EmptyTitle>
-                  <EmptyDescription>
-                    For now why don&apos;t you try the new{" "}
-                    <Link href="/clients">Clients Tab</Link>?
-                  </EmptyDescription>
-                </EmptyHeader>
-              </Empty>
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                <FcssProvidersListCard className="col-span-2" />
+              </div>
             </Container>
           </main>
         </div>

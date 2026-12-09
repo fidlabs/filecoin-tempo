@@ -59,7 +59,7 @@ export function FundedFilecoinPayWalletsCard() {
         </ServiceKpiCardHeading>
       </CardHeader>
       <ServiceKpiCardContent>
-        <ServiceKpiCardValue>{data ? value : null}</ServiceKpiCardValue>
+        <ServiceKpiCardValue value={data ? value : null} />
         <ServiceKpiCardChange change={change} />
         <p className="text-sm text-muted-foreground">
           {data ? (
