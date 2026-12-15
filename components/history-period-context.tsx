@@ -1,6 +1,7 @@
 "use client";
 
-import { parseAsStringEnum, useQueryState } from "nuqs";
+import { availableHistoryPeriods, historyPeriodParser } from "@/lib/nuqs";
+import { useQueryState } from "nuqs";
 import { createContext, PropsWithChildren } from "react";
 
 export type HistoryPeriod = (typeof availableHistoryPeriods)[number];
@@ -10,8 +11,6 @@ export type HistoryPeriodContextShape = {
   historyPeriod: HistoryPeriod;
   setHistoryPeriod(historyPeriod: HistoryPeriod): void;
 };
-
-export const availableHistoryPeriods = ["30d", "90d", "1y", "all"] as const;
 
 export const HistoryPeriodContext = createContext<HistoryPeriodContextShape>({
   availableHistoryPeriods,
@@ -35,7 +34,7 @@ export function historyPeriodLabel(historyPeriod: HistoryPeriod): string {
 export function HistoryPeriodContextProvider({ children }: PropsWithChildren) {
   const [historyPeriod, setHistoryPeriod] = useQueryState(
     "period",
-    parseAsStringEnum([...availableHistoryPeriods]).withDefault("30d")
+    historyPeriodParser
   );
 
   return (

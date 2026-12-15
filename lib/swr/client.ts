@@ -1,9 +1,5 @@
 import { useCallback } from "react";
-import useSWR, {
-  type SWRConfiguration,
-  type SWRResponse,
-  unstable_serialize,
-} from "swr";
+import useSWR, { type SWRConfiguration, type SWRResponse } from "swr";
 import useSWRInfinite, {
   SWRInfiniteConfiguration,
   SWRInfiniteResponse,
@@ -12,55 +8,8 @@ import type {
   FetcherFn,
   NullaryFetcherFn,
   UnaryFetcherFn,
-} from "./data-fetching";
+} from "../data-fetching";
 
-type QueryKey = (typeof queryKeysList)[number];
-
-const queryKeysList = [
-  "FPV_INDEXER_STATUS",
-  "SERVICE_ORCHESTRATORS",
-  "SERVICE_ORCHESTRATOR_CALCULATED_QUARTERLY_VOLUME",
-  "SERVICE_ORCHESTRATOR_QUARTERLY_VOLUME_POSTING",
-  "GATE_TARGET",
-  "FPV_INDEXER_PAYMENTS",
-  "STORAGE_PROVIDERS_STATISTICS",
-  "STORAGE_PROVIDERS_HISTORY",
-  "FCSS_PAYMENTS_HISTORY",
-  "CLIENTS_STATISTICS",
-  "CLIENTS_HISTORY",
-  "CLIENTS_RETURNING_HISTORY",
-  "CLIENTS_REVENUE_CONCENTRATION_HISTORY",
-  "CLIENTS_LIST",
-  "FCSS_PROVIDERS_LIST",
-  "FCSS_PROVIDER_STORAGE_STATISTICS",
-  "FCSS_ONBOARDED_DATA_HISTORY",
-  "FCSS_DEALS_LIST",
-  "FCSS_PROVIDER_COMPLIANCE_STATISTICS",
-  "FCSS_SLI_COMPLIANCE_HISTORY",
-  "FCSS_PROVIDER_ECONOMICS_STATISTICS",
-] as const satisfies string[];
-
-export const QueryKeys = Object.fromEntries(
-  queryKeysList.map((k) => [k, k] as const)
-) as {
-  [K in QueryKey]: K;
-};
-
-interface PreloadConfig<TE extends boolean> {
-  throwErrors?: TE;
-}
-
-type PreloadResult<R, TE extends boolean> = [
-  string,
-  TE extends true ? R : R | undefined,
-];
-
-type NullaryFetcherPreloadFn<R, TE extends boolean> = () => Promise<
-  PreloadResult<R, TE>
->;
-type UnaryFetcherPreloadFn<R, P, TE extends boolean> = (
-  parameters: P
-) => Promise<PreloadResult<R, TE>>;
 type CompositeFetcherKey<
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   F extends NullaryFetcherFn<any> | UnaryFetcherFn<any, any>,
@@ -90,43 +39,6 @@ type CreateInfiniteUnaryFetcherHookReturnType<R, P> = (
   parameters: P,
   config?: SWRInfiniteConfiguration<R>
 ) => SWRInfiniteResponse<R>;
-
-function createCacheKey(queryKey: string, ...args: unknown[]): string {
-  return args.length === 0 ? queryKey : unstable_serialize([queryKey, ...args]);
-}
-
-export function createPreloader<R, TE extends boolean>(
-  fetcher: NullaryFetcherFn<R>,
-  queryKey: string,
-  config?: PreloadConfig<TE>
-): NullaryFetcherPreloadFn<R, TE>;
-export function createPreloader<R, P, TE extends boolean>(
-  fetcher: UnaryFetcherFn<R, P>,
-  queryKey: string,
-  config?: PreloadConfig<TE>
-): UnaryFetcherPreloadFn<R, P, TE>;
-export function createPreloader<R, P, TE extends boolean>(
-  fetcher: NullaryFetcherFn<R> | UnaryFetcherFn<R, P>,
-  queryKey: string,
-  config?: PreloadConfig<TE>
-): NullaryFetcherPreloadFn<R, TE> | UnaryFetcherPreloadFn<R, P, TE> {
-  async function preloadInner(parameters?: P): Promise<PreloadResult<R, TE>> {
-    const cacheKey = createCacheKey(queryKey, [parameters]);
-
-    try {
-      const result = (await fetcher(parameters as P)) as R;
-      return [cacheKey, result];
-    } catch (error) {
-      if (config?.throwErrors) {
-        throw error;
-      }
-
-      return [cacheKey, undefined as R];
-    }
-  }
-
-  return preloadInner;
-}
 
 function createResolver<R, P>(
   fetcher: FetcherFn<R, P>

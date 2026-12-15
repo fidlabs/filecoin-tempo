@@ -11,7 +11,8 @@ import {
 } from "@/components/ui/card";
 import { createAppColumnHelper, useAppTable } from "@/lib/app-table";
 import { FcssProvidersList, fetchFcssProvidersList } from "@/lib/hyperion";
-import { createFetcherHook, QueryKeys } from "@/lib/swr";
+import { createFetcherHook } from "@/lib/swr/client";
+import { QueryKeys } from "@/lib/swr";
 import { cn, getServiceColor } from "@/lib/utils";
 import type { OnChangeFn, PaginationState } from "@tanstack/react-table";
 import Link from "next/link";

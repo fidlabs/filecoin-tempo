@@ -10,7 +10,8 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQuarterContext } from "@/hooks/use-quarter-context";
 import { fetchServiceOrchestratorQuarterlyVolumePosting } from "@/lib/fpv-indexer";
-import { createFetcherHook, QueryKeys } from "@/lib/swr";
+import { createFetcherHook } from "@/lib/swr/client";
+import { QueryKeys } from "@/lib/swr";
 import { cn, divideBigInt, formatBigIntSpaced } from "@/lib/utils";
 
 type PostingState = "corrected" | "missed" | "posted" | "not_posted";

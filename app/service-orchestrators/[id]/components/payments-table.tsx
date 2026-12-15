@@ -23,7 +23,8 @@ import {
 import { useQuarterContext } from "@/hooks/use-quarter-context";
 import { createAppColumnHelper, useAppTable } from "@/lib/app-table";
 import { fetchPaymentsList, Payment } from "@/lib/fpv-indexer";
-import { createFetcherHook, QueryKeys } from "@/lib/swr";
+import { createFetcherHook } from "@/lib/swr/client";
+import { QueryKeys } from "@/lib/swr";
 import { shortenAddress } from "@/lib/utils";
 import { OnChangeFn, PaginationState } from "@tanstack/react-table";
 import {

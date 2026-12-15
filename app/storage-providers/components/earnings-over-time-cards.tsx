@@ -26,11 +26,13 @@ import {
 import { useFcssPaymentsHistory } from "@/hooks/use-fcss-payments-history";
 import { useHistoryPeriodContext } from "@/hooks/use-history-period-context";
 import { useServiceTypeContext } from "@/hooks/use-service-type-context";
-import { FcssPaymentsHistory } from "@/lib/hyperion";
+import { TokenValue } from "@/lib/hyperion";
 import {
   createChartDateFormatter,
+  divideBigInt,
   periodToHyperionWindowSize,
 } from "@/lib/utils";
+import { uniqBy } from "es-toolkit";
 import { DatabaseXIcon } from "lucide-react";
 import { useCallback, useMemo } from "react";
 import {
@@ -43,9 +45,26 @@ import {
   YAxis,
 } from "recharts";
 
-export type EarningsOverTimeCardProps = Omit<ChartCardProps, "children">;
+type ChartEntry = {
+  date: string;
+  volume: number;
+  total: number;
+};
 
-type ChartEntry = FcssPaymentsHistory[number];
+type Item = {
+  key: string;
+  label: string;
+  data: ChartEntry[] | null;
+  variant:
+    | "USD"
+    | {
+        address: string;
+        decimals: number;
+        symbol: string;
+      };
+};
+
+export type EarningsOverTimeCardsProps = ChartCardProps;
 
 const Chart = createHorizontalChart<ChartEntry>()({
   ComposedChart,
@@ -55,44 +74,69 @@ const Chart = createHorizontalChart<ChartEntry>()({
   Line,
 });
 
-const usdFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  compactDisplay: "short",
-  maximumFractionDigits: 2,
-  minimumFractionDigits: 0,
-});
-
-export function EarningsOverTimeCard(props: EarningsOverTimeCardProps) {
-  const { historyPeriod } = useHistoryPeriodContext();
+function ItemCard({
+  data,
+  error,
+  label,
+  variant,
+  ...rest
+}: ChartCardProps &
+  Omit<Item, "key"> & {
+    error: unknown;
+  }) {
   const { serviceType } = useServiceTypeContext();
+  const { historyPeriod } = useHistoryPeriodContext();
   const windowSize = periodToHyperionWindowSize(historyPeriod);
-  const {
-    data,
-    error,
-    mutate: refetch,
-  } = useFcssPaymentsHistory({ windowSize });
 
   const formatXAxisTick = useMemo(
     () => createChartDateFormatter({ weekDisplay: "start", windowSize }),
     [windowSize]
   );
+
+  const formatYAxisTick = useCallback(
+    (value: unknown) => {
+      if (typeof value !== "number") return String(value);
+
+      const formatter = new Intl.NumberFormat("en", {
+        style: variant === "USD" ? "currency" : "decimal",
+        currency: variant === "USD" ? "USD" : undefined,
+        notation: "compact",
+        maximumFractionDigits: 2,
+      });
+
+      return formatter.format(value);
+    },
+    [variant]
+  );
+
   const formatTooltipLabel = useMemo(
     () => createChartDateFormatter({ windowSize }),
     [windowSize]
   );
 
-  const formatUsdValue = useCallback((value: unknown) => {
-    return typeof value === "number"
-      ? usdFormatter.format(value)
-      : String(value);
-  }, []);
+  const formatValue = useCallback(
+    (value: unknown) => {
+      if (typeof value !== "number") return String(value);
+
+      const formatter = new Intl.NumberFormat("en", {
+        style: variant === "USD" ? "currency" : "decimal",
+        currency: variant === "USD" ? "USD" : undefined,
+        maximumFractionDigits:
+          variant === "USD" ? 2 : Math.min(variant.decimals, 6),
+      });
+
+      return variant === "USD"
+        ? formatter.format(value)
+        : formatter.format(value) + ` ${variant.symbol}`;
+    },
+    [variant]
+  );
 
   return (
-    <ChartCard {...props}>
+    <ChartCard {...rest}>
       <ChartCardHeader>
         <ChartCardHeaderText>
-          <CardTitle>Earnings Over Time</CardTitle>
+          <CardTitle>{label}</CardTitle>
           <CardDescription>
             Net amounts recived by SP from settlements, with the running total.
           </CardDescription>
@@ -112,16 +156,16 @@ export function EarningsOverTimeCard(props: EarningsOverTimeCardProps) {
         </ChartCardContent>
       ) : (
         <ChartCardContent className="h-[200px]">
-          {!!error && <ChartErrorState onRefresh={refetch} />}
+          {!!error && <ChartErrorState />}
           {!data && !error && <BarChartSkeleton />}
           {!!data && !error && (
             <ChartContainer
               config={{
-                volumeUSD: {
+                volume: {
                   label: "Volume (left)",
                   color: "var(--chart-1)",
                 },
-                cumulativeTotalUSD: {
+                total: {
                   label: "Total (right)",
                   color: "var(--chart-2)",
                 },
@@ -144,7 +188,7 @@ export function EarningsOverTimeCard(props: EarningsOverTimeCardProps) {
                   axisLine={false}
                   tickLine={false}
                   tickMargin={10}
-                  tickFormatter={formatUsdValue}
+                  tickFormatter={formatYAxisTick}
                   interval={0}
                 />
                 <Chart.YAxis
@@ -154,14 +198,14 @@ export function EarningsOverTimeCard(props: EarningsOverTimeCardProps) {
                   axisLine={false}
                   tickLine={false}
                   tickMargin={10}
-                  tickFormatter={formatUsdValue}
+                  tickFormatter={formatYAxisTick}
                   interval={0}
                 />
                 <ChartTooltip
                   content={
                     <ChartTooltipContent
                       labelFormatter={formatTooltipLabel}
-                      valueFormatter={formatUsdValue}
+                      valueFormatter={formatValue}
                     />
                   }
                 />
@@ -169,17 +213,17 @@ export function EarningsOverTimeCard(props: EarningsOverTimeCardProps) {
                   content={<ChartLegendContent className="justify-start" />}
                 />
                 <Chart.Bar
-                  dataKey="volumeUSD"
+                  dataKey="volume"
                   yAxisId="volume"
-                  fill="var(--color-volumeUSD)"
+                  fill="var(--color-volume)"
                   maxBarSize={24}
                   animationDuration={250}
                 />
                 <Chart.Line
-                  dataKey="cumulativeTotalUSD"
+                  dataKey="total"
                   yAxisId="total"
                   dot={false}
-                  stroke="var(--color-cumulativeTotalUSD)"
+                  stroke="var(--color-total)"
                   strokeWidth={2}
                   animationDuration={250}
                 />
@@ -189,5 +233,81 @@ export function EarningsOverTimeCard(props: EarningsOverTimeCardProps) {
         </ChartCardContent>
       )}
     </ChartCard>
+  );
+}
+
+export function EarningsOverTimeCards(cardProps: EarningsOverTimeCardsProps) {
+  const { historyPeriod } = useHistoryPeriodContext();
+  const windowSize = periodToHyperionWindowSize(historyPeriod);
+  const { data, error } = useFcssPaymentsHistory({ windowSize });
+
+  const items = useMemo(() => {
+    const stablecoinItem = {
+      key: "stablecoin",
+      label: "Stablecoins Earnings Over Time",
+      data:
+        data?.flatMap((entry) => {
+          return {
+            date: entry.date,
+            volume: Number(entry.stablecoinVolumeUSD),
+            total: Number(entry.stablecoinCumulativeTotalUSD),
+          };
+        }) ?? null,
+      variant: "USD",
+    } satisfies Item;
+
+    if (!data) return [stablecoinItem];
+
+    const tokens = uniqBy(
+      data.flatMap((entry) => {
+        return [...entry.volumeByToken, ...entry.cumulativeTotalByToken];
+      }),
+      (token) => token.address
+    );
+
+    const perTokenItems = tokens.flatMap<Item>(
+      ({ address, decimals, symbol }) => {
+        const decimalFactor = 10n ** BigInt(decimals);
+        const formatDecimal = (value: bigint) =>
+          divideBigInt(value, decimalFactor, decimals);
+        const predicate = (value: TokenValue) => value.address === address;
+        const chartData: Item["data"] =
+          data?.map((entry) => {
+            const volumeRaw = entry.volumeByToken.find(predicate);
+            const volume =
+              volumeRaw !== undefined ? formatDecimal(volumeRaw.value) : 0;
+            const totalRaw = entry.cumulativeTotalByToken.find(predicate);
+            const total =
+              totalRaw !== undefined ? formatDecimal(totalRaw.value) : 0;
+
+            return {
+              date: entry.date,
+              volume,
+              total,
+            };
+          }) ?? [];
+
+        return {
+          key: address,
+          label: `${symbol} Earnings Over Time`,
+          data: chartData,
+          variant: {
+            address,
+            decimals,
+            symbol,
+          },
+        };
+      }
+    );
+
+    return [stablecoinItem, ...perTokenItems];
+  }, [data]);
+
+  return (
+    <>
+      {items.map(({ key, ...itemProps }) => (
+        <ItemCard {...cardProps} {...itemProps} key={key} error={error} />
+      ))}
+    </>
   );
 }

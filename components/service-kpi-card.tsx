@@ -73,7 +73,7 @@ export function ServiceKpiCardValue({
       )}
     >
       {!error
-        ? (value ?? <Skeleton as="span" className="h-lh w-[120px]" />)
+        ? (value ?? <Skeleton as="span" className="block h-lh w-[120px]" />)
         : null}
       {!!error ? (typeof error === "string" ? error : "Error") : null}
     </p>
