@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/fidlabs/filecoin-tempo/compare/v0.5.0...v0.6.0) (2026-12-15)
+
+
+### Features
+
+* adjust to Hyperion changes ([#30](https://github.com/fidlabs/filecoin-tempo/issues/30)) ([1dad52b](https://github.com/fidlabs/filecoin-tempo/commit/1dad52b13408f21cff8ed5e29450ef8265ced86c))
+
 ## [0.5.0](https://github.com/fidlabs/filecoin-tempo/compare/v0.4.0...v0.5.0) (2026-12-09)
 
 
