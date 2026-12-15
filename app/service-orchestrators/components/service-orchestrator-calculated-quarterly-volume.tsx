@@ -2,7 +2,8 @@
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchServiceOrchestratorQuarterlyVolume } from "@/lib/fpv-indexer";
-import { createFetcherHook, QueryKeys } from "@/lib/swr";
+import { createFetcherHook } from "@/lib/swr/client";
+import { QueryKeys } from "@/lib/swr";
 import { cn } from "cn";
 import { HTMLAttributes } from "react";
 

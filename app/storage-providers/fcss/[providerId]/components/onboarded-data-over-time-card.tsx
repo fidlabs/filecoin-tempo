@@ -21,7 +21,8 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { fetchFcssOnboardedDataHistory } from "@/lib/hyperion";
-import { createFetcherHook, QueryKeys } from "@/lib/swr";
+import { createFetcherHook } from "@/lib/swr/client";
+import { QueryKeys } from "@/lib/swr";
 import { createChartDateFormatter } from "@/lib/utils";
 import { last } from "es-toolkit";
 import { filesize } from "filesize";

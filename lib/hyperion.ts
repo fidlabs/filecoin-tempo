@@ -27,6 +27,14 @@ const responseServiceKey = z.enum([
 ]);
 export type ResponseServiceKey = z.infer<typeof responseServiceKey>;
 
+const tokenValue = z.object({
+  address: z.string(),
+  symbol: z.string(),
+  decimals: uint53,
+  value: bigUint,
+});
+export type TokenValue = z.infer<typeof tokenValue>;
+
 // Schemas
 const paginationParameters = z.object({
   page: z.number().int().min(1).optional().transform(String),
@@ -53,12 +61,17 @@ const storageProvidersStatisticsPeriod = z.intersection(
   z.object({
     periodStart: z.iso.datetime().nullable(),
     periodEnd: z.iso.datetime(),
+    earningsByToken: z.object({
+      total: z.array(tokenValue),
+      fcss: z.array(tokenValue),
+      fwss: z.array(tokenValue).nullable(),
+    }),
   }),
   z.record(
     z.enum([
       "totalProvidersCount",
       "activeProvidersCount",
-      "earningsUSD",
+      "stablecoinEarningsUSD",
       "averageSla",
     ]),
     z.record(responseServiceKey, z.number().nullable())
@@ -113,8 +126,10 @@ export type FcssPaymentsHistoryParameters = z.input<
 export const fcssPaymentsHistory = z.array(
   z.object({
     date: z.iso.date(),
-    volumeUSD: z.number(),
-    cumulativeTotalUSD: z.number(),
+    stablecoinVolumeUSD: z.number(),
+    stablecoinCumulativeTotalUSD: z.number(),
+    volumeByToken: z.array(tokenValue),
+    cumulativeTotalByToken: z.array(tokenValue),
   })
 );
 export type FcssPaymentsHistory = z.infer<typeof fcssPaymentsHistory>;
@@ -446,16 +461,9 @@ const fcssSliComplianceHistoryEntry = z.intersection(
 const fcssSliComplianceHistory = z.array(fcssSliComplianceHistoryEntry);
 export type FcssSliComplianceHistory = z.infer<typeof fcssSliComplianceHistory>;
 
-const fcssProviderEconomicsStatisticsParameters = z
-  .object({
-    providerId: z.string(),
-  })
-  .transform(({ providerId }) => {
-    return new URL(
-      `/po-rep/providers/${providerId}/economics-stats`,
-      HYPERION_API_URL
-    );
-  });
+const fcssProviderEconomicsStatisticsParameters = z.object({
+  providerId: z.string(),
+});
 export type FcssProviderEconomicsStatisticsParameters = z.input<
   typeof fcssProviderEconomicsStatisticsParameters
 >;
@@ -463,9 +471,12 @@ export type FcssProviderEconomicsStatisticsParameters = z.input<
 const fcssProviderEconomicsStatistics = z.object({
   totalRailsCount: uint53,
   activeRailsCount: uint53,
-  totalRevenueUSD: z.number(),
-  predictedRevenueUSD: z.number(),
-  totalSettledUSD: z.number(),
+  stablecoinTotalRevenueUSD: z.number(),
+  stablecoinPredictedRevenueUSD: z.number(),
+  stablecoinTotalSettledUSD: z.number(),
+  totalRevenueByToken: z.array(tokenValue),
+  predictedRevenueByToken: z.array(tokenValue),
+  totalSettledByToken: z.array(tokenValue),
   lastSettlementAt: z.iso.datetime().nullable(),
 });
 export type FcssProviderEconomicsStatistics = z.infer<
@@ -606,7 +617,12 @@ export const fetchFcssSliComplianceHistory = createJsonFetcher({
 });
 
 export const fetchFcssProviderEconomicsStatistics = createJsonFetcher({
-  url: fcssProviderEconomicsStatisticsParameters.decode,
+  url: fcssProviderEconomicsStatisticsParameters.transform(({ providerId }) => {
+    return new URL(
+      `/po-rep/providers/${providerId}/economics-stats`,
+      HYPERION_API_URL
+    );
+  }).decode,
   schema: fcssProviderEconomicsStatistics,
   context: context("Fcss Provider Economics Stats"),
 });

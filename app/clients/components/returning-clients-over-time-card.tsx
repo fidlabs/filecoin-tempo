@@ -19,7 +19,8 @@ import {
 import { useHistoryPeriodContext } from "@/hooks/use-history-period-context";
 import { useServiceTypeContext } from "@/hooks/use-service-type-context";
 import { fetchClientsReturningHistory } from "@/lib/hyperion";
-import { createFetcherHook, QueryKeys } from "@/lib/swr";
+import { createFetcherHook } from "@/lib/swr/client";
+import { QueryKeys } from "@/lib/swr";
 import {
   createChartDateFormatter,
   serviceToHyperionResponseServiceKey,

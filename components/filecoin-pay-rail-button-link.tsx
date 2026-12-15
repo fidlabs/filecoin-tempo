@@ -1,7 +1,8 @@
 import { filecoinCalibrationChainId } from "@/lib/constants";
 import { createFilecoinPayRailUrl } from "@/lib/filecoin-pay";
 import { fetchStatus } from "@/lib/fpv-indexer";
-import { createFetcherHook, QueryKeys } from "@/lib/swr";
+import { createFetcherHook } from "@/lib/swr/client";
+import { QueryKeys } from "@/lib/swr";
 import { cn } from "@/lib/utils";
 import { ExternalLinkIcon } from "lucide-react";
 import Link from "next/link";

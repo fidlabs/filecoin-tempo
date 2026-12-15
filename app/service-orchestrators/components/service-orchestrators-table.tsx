@@ -9,7 +9,8 @@ import {
   wasOrchestratorActiveInQuarter,
   type ServiceOrchestrator,
 } from "@/lib/fpv-indexer";
-import { createFetcherHook, QueryKeys } from "@/lib/swr";
+import { createFetcherHook } from "@/lib/swr/client";
+import { QueryKeys } from "@/lib/swr";
 import { shortenAddress } from "@/lib/utils";
 import { last } from "es-toolkit";
 import Link from "next/link";

@@ -10,7 +10,7 @@ import {
 import { CardHeader } from "@/components/ui/card";
 import { useFcssProviderEconomicsStatistics } from "@/hooks/use-fcss-provider-economics-statistics";
 
-export type TotalSettledCardProps = ServiceKpiCardProps & {
+export type TotalStablecoinRevenueCardProps = ServiceKpiCardProps & {
   providerId: string;
 };
 
@@ -22,17 +22,17 @@ const formatter = new Intl.NumberFormat("en", {
   notation: "compact",
 });
 
-export function TotalSettledCard({
+export function TotalStablecoinRevenueCard({
   providerId,
   ...rest
-}: TotalSettledCardProps) {
+}: TotalStablecoinRevenueCardProps) {
   const { data, error } = useFcssProviderEconomicsStatistics({ providerId });
-  const value = data ? formatter.format(data.totalSettledUSD) : null;
+  const value = data ? formatter.format(data.stablecoinTotalRevenueUSD) : null;
 
   return (
     <ServiceKpiCard {...rest}>
       <CardHeader>
-        <ServiceKpiCardHeading>Total Settled</ServiceKpiCardHeading>
+        <ServiceKpiCardHeading>Total Stablecoin Revenue</ServiceKpiCardHeading>
       </CardHeader>
       <ServiceKpiCardContent>
         <ServiceKpiCardValue error={!!error} value={value} />

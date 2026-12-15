@@ -1,5 +1,6 @@
 import { fetchFcssProviderEconomicsStatistics } from "@/lib/hyperion";
-import { createFetcherHook, QueryKeys } from "@/lib/swr";
+import { createFetcherHook } from "@/lib/swr/client";
+import { QueryKeys } from "@/lib/swr";
 
 export const useFcssProviderEconomicsStatistics = createFetcherHook(
   fetchFcssProviderEconomicsStatistics,
