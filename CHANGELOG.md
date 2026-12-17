@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/fidlabs/filecoin-tempo/compare/v0.6.0...v0.7.0) (2026-12-17)
+
+
+### Features
+
+* client details page base ([#32](https://github.com/fidlabs/filecoin-tempo/issues/32)) ([9ef21a3](https://github.com/fidlabs/filecoin-tempo/commit/9ef21a38e6fcb54259286ede7410240fb62f0618))
+
 ## [0.6.0](https://github.com/fidlabs/filecoin-tempo/compare/v0.5.0...v0.6.0) (2026-12-15)
 
 
