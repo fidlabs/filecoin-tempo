@@ -1,7 +1,7 @@
 import z from "zod";
 import { createJsonFetcher } from "./data-fetching";
 import { createUrlBuilder } from "./url-builder";
-import { boolToString, unitInterval, bigUint, uint53 } from "./validation";
+import { bigUint, boolToString, uint53, unitInterval } from "./validation";
 
 // Constants
 export const HYPERION_API_URL = process.env.NEXT_PUBLIC_HYPERION_API_URL;
@@ -34,6 +34,13 @@ const tokenValue = z.object({
   value: bigUint,
 });
 export type TokenValue = z.infer<typeof tokenValue>;
+
+const clientWalletStatus = z.enum([
+  "funded",
+  "low_balance",
+  "empty",
+  "not_set_up",
+]);
 
 // Schemas
 const paginationParameters = z.object({
@@ -252,7 +259,7 @@ const clientsList = z.object({
     z.object({
       clientAddress: z.string(),
       datasetsCount: z.record(responseServiceKey, z.number().nullable()),
-      walletStatus: z.enum(["funded", "low_balance", "empty", "not_set_up"]),
+      walletStatus: clientWalletStatus,
     })
   ),
 });
@@ -483,6 +490,46 @@ export type FcssProviderEconomicsStatistics = z.infer<
   typeof fcssProviderEconomicsStatistics
 >;
 
+const clientDetailsParameters = z.object({
+  clientAddress: z.string(),
+});
+export type ClientDetailsParameters = z.input<typeof clientDetailsParameters>;
+
+const clientDetails = z.object({
+  clientAddress: z.string(),
+  servicesUsed: z.object({
+    fcss: z.boolean(),
+    fwss: z.boolean().nullable(),
+  }),
+  dealsCount: uint53,
+  firstOnboardedAt: z.iso.datetime().nullable(),
+  averageSla: unitInterval.nullable(),
+  stablecoinSpendLast30DaysUSD: z.number().nonnegative(),
+  spendLast30DaysByToken: z.array(tokenValue),
+  walletStatus: clientWalletStatus,
+});
+export type ClientDetails = z.infer<typeof clientDetails>;
+
+const fcssClientSlaHistoryParameters = z.object({
+  clientAddress: z.string(),
+  period: period.optional(),
+  windowSize: windowSize.optional(),
+});
+export type FcssClientSlaHistoryParameters = z.input<
+  typeof fcssClientSlaHistoryParameters
+>;
+
+const fcssClientSlaHistory = z.array(
+  z.object({
+    date: z.iso.date(),
+    averageSla: unitInterval.nullable(),
+    slaTarget: unitInterval,
+    dealsBelowTargetCount: uint53,
+    dealsBelowTargetPercentage: unitInterval.nullable(),
+  })
+);
+export type FcssClientSlaHistory = z.infer<typeof fcssClientSlaHistory>;
+
 // Fetch methods
 export const fetchStorageProvidersStatistics = createJsonFetcher({
   url: createUrlBuilder({
@@ -625,4 +672,28 @@ export const fetchFcssProviderEconomicsStatistics = createJsonFetcher({
   }).decode,
   schema: fcssProviderEconomicsStatistics,
   context: context("Fcss Provider Economics Stats"),
+});
+
+export const fetchClientDetails = createJsonFetcher({
+  url: clientDetailsParameters.transform(({ clientAddress }) => {
+    return new URL(`/clients/${clientAddress}`, HYPERION_API_URL);
+  }).decode,
+  schema: clientDetails,
+  context: context("Client Details"),
+});
+
+export const fetchFcssClientSlaHistory = createJsonFetcher({
+  url: fcssClientSlaHistoryParameters.transform(
+    ({ clientAddress, ...urlParams }) => {
+      const searchParams = new URLSearchParams(urlParams);
+      const url = new URL(
+        `/po-rep/clients/${clientAddress}/sla-history`,
+        HYPERION_API_URL
+      );
+      url.search = searchParams.toString();
+      return url;
+    }
+  ).decode,
+  schema: fcssClientSlaHistory,
+  context: context("FCSS Client SLA History"),
 });
