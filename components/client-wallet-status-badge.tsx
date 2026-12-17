@@ -4,8 +4,10 @@ import { cn } from "@/lib/utils";
 import type { ComponentProps } from "react";
 
 type WalletStatus = ClientsList["data"][number]["walletStatus"];
+type TextVariant = "short" | "long";
 
-type WalletStatusBadgeProps = ComponentProps<typeof Badge> & {
+type ClientWalletStatusBadgeProps = ComponentProps<typeof Badge> & {
+  textVariant?: TextVariant;
   walletStatus: WalletStatus;
 };
 
@@ -22,11 +24,12 @@ function getBadgeText(walletStatus: WalletStatus) {
   }
 }
 
-export function WalletStatusBadge({
+export function ClientWalletStatusBadge({
   className,
+  textVariant = "short",
   walletStatus,
   ...rest
-}: WalletStatusBadgeProps) {
+}: ClientWalletStatusBadgeProps) {
   return (
     <Badge
       {...rest}
@@ -38,7 +41,7 @@ export function WalletStatusBadge({
         className
       )}
     >
-      {getBadgeText(walletStatus)}
+      {getBadgeText(walletStatus) + (textVariant === "short" ? "" : " Wallet")}
     </Badge>
   );
 }

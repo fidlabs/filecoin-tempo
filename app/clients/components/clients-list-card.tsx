@@ -1,5 +1,6 @@
 "use client";
 
+import { ClientWalletStatusBadge } from "@/components/client-wallet-status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -12,8 +13,8 @@ import {
 import { useServiceTypeContext } from "@/hooks/use-service-type-context";
 import { createAppColumnHelper, useAppTable } from "@/lib/app-table";
 import { fetchClientsList, type ClientsList } from "@/lib/hyperion";
-import { createFetcherHook } from "@/lib/swr/client";
 import { QueryKeys } from "@/lib/swr";
+import { createFetcherHook } from "@/lib/swr/client";
 import {
   cn,
   serviceToHyperionResponseServiceKey,
@@ -24,7 +25,6 @@ import type { OnChangeFn, PaginationState } from "@tanstack/react-table";
 import Link from "next/link";
 import { parseAsInteger, useQueryState } from "nuqs";
 import { useCallback, useEffect, useMemo, type HTMLAttributes } from "react";
-import { WalletStatusBadge } from "./wallet-status-badge";
 
 type Item = ClientsList["data"][number];
 type PaginationHandler = OnChangeFn<PaginationState>;
@@ -88,7 +88,7 @@ export function ClientsListCard(props: ClientsListCardProps) {
       columnHelper.accessor("walletStatus", {
         header: "Filecoin Pay Wallet",
         cell: (info) => {
-          return <WalletStatusBadge walletStatus={info.getValue()} />;
+          return <ClientWalletStatusBadge walletStatus={info.getValue()} />;
         },
       }),
     ]);
@@ -135,7 +135,7 @@ export function ClientsListCard(props: ClientsListCardProps) {
       <table.AppTable>
         <CardContent className="border-y px-0">
           <table.Content
-            className="border-0"
+            className="border-0 [&_th:first-child,&_td:first-child]:pl-4 [&_th:last-child,&_td:last-child]:pr-4"
             error={error}
             loading={isLoading}
           />
