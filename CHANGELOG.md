@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.7.1](https://github.com/fidlabs/filecoin-tempo/compare/v0.7.0...v0.7.1) (2026-12-18)
+
+
+### CI
+
+* fix semantic pr workflow trigger ([#37](https://github.com/fidlabs/filecoin-tempo/issues/37)) ([5b849aa](https://github.com/fidlabs/filecoin-tempo/commit/5b849aa02c240c0b661b9a1a8121f4a0ea32630d))
+* upgrade Node.js to 26 ([#36](https://github.com/fidlabs/filecoin-tempo/issues/36)) ([3bb23f7](https://github.com/fidlabs/filecoin-tempo/commit/3bb23f7a01883513cf1d9989d6f07f991cc355cf))
+
+
+### Maintenance
+
+* **deps-dev:** bump semver from 7.8.5 to 7.8.6 ([#34](https://github.com/fidlabs/filecoin-tempo/issues/34)) ([96813e1](https://github.com/fidlabs/filecoin-tempo/commit/96813e1c0ce2e39a6c41fd62cdf65247d4d06104))
+
 ## [0.7.0](https://github.com/fidlabs/filecoin-tempo/compare/v0.6.0...v0.7.0) (2026-12-17)
 
 
