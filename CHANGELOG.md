@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.8.0](https://github.com/fidlabs/filecoin-tempo/compare/v0.7.1...v0.8.0) (2026-12-30)
+
+
+### Features
+
+* **client:** adjust datasets count card to Hyperion response changes ([#42](https://github.com/fidlabs/filecoin-tempo/issues/42)) ([396c0b5](https://github.com/fidlabs/filecoin-tempo/commit/396c0b5be7a116884a30699026ed411863099e70))
+* **client:** adjust FCSS SLA history chart to Hyperion response changes ([#43](https://github.com/fidlabs/filecoin-tempo/issues/43)) ([499ed10](https://github.com/fidlabs/filecoin-tempo/commit/499ed1037529fc6b7199d21f2f32e17a2a4e3b8d))
+
+
+### Bug Fixes
+
+* **husky:** use correct commit-msg hook for linting ([#40](https://github.com/fidlabs/filecoin-tempo/issues/40)) ([3720f21](https://github.com/fidlabs/filecoin-tempo/commit/3720f2190371c6c2e641540c330af1b260e753d1))
+
 ## [0.7.1](https://github.com/fidlabs/filecoin-tempo/compare/v0.7.0...v0.7.1) (2026-12-18)
 
 
