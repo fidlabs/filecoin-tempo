@@ -501,7 +501,7 @@ const clientDetails = z.object({
     fcss: z.boolean(),
     fwss: z.boolean().nullable(),
   }),
-  dealsCount: uint53,
+  datasetsCount: z.record(responseServiceKey, uint53.nullable()),
   firstOnboardedAt: z.iso.datetime().nullable(),
   averageSla: unitInterval.nullable(),
   stablecoinSpendLast30DaysUSD: z.number().nonnegative(),
