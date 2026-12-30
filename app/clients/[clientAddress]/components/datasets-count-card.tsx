@@ -2,6 +2,7 @@
 
 import {
   ServiceKpiCard,
+  ServiceKpiCardBreakdown,
   ServiceKpiCardContent,
   ServiceKpiCardHeading,
   ServiceKpiCardProps,
@@ -26,7 +27,17 @@ export function DatasetsCountCard({
         <ServiceKpiCardHeading>Number of Datasets</ServiceKpiCardHeading>
       </CardHeader>
       <ServiceKpiCardContent>
-        <ServiceKpiCardValue error={!!error} value={data?.dealsCount ?? null} />
+        <ServiceKpiCardValue
+          error={!!error}
+          value={data ? (data.datasetsCount.total ?? "N/A") : null}
+        />
+        <ServiceKpiCardBreakdown
+          compact
+          values={{
+            FCSS: data ? (data.datasetsCount.fcss ?? "N/A") : null,
+            FWSS: data ? (data.datasetsCount.fwss ?? "N/A") : null,
+          }}
+        />
       </ServiceKpiCardContent>
     </ServiceKpiCard>
   );
