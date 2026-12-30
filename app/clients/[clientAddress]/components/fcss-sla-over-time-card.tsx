@@ -22,7 +22,6 @@ import { fetchFcssClientSlaHistory } from "@/lib/hyperion";
 import { QueryKeys } from "@/lib/swr";
 import { createFetcherHook } from "@/lib/swr/client";
 import { createChartDateFormatter } from "@/lib/utils";
-import { head } from "es-toolkit";
 import { ReactElement, useMemo } from "react";
 import {
   CartesianGrid,
@@ -65,8 +64,8 @@ const valueFormatter = new Intl.NumberFormat(undefined, {
 });
 
 function formatValue(value: unknown): string {
-  if (value === null) return "-";
   if (typeof value !== "number") return String(value);
+  if (isNaN(value)) return "N/A";
   return valueFormatter.format(value);
 }
 
@@ -95,12 +94,12 @@ function Card({ clientAddress, ...rest }: FcssSlaOverTimeCardProps) {
     windowSize: "month",
   });
 
-  const slaTarget = head(data ?? [])?.slaTarget ?? null;
+  const slaTarget = data?.slaTarget ?? null;
 
   const chartData = useMemo<ChartEntry[]>(() => {
     if (!data || slaTarget === null) return [];
 
-    return data.map<ChartEntry>((item) => {
+    return data.data.map<ChartEntry>((item) => {
       return {
         date: item.date,
         averageSla: item.averageSla ?? Number.NaN,

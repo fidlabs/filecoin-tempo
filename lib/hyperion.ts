@@ -519,15 +519,17 @@ export type FcssClientSlaHistoryParameters = z.input<
   typeof fcssClientSlaHistoryParameters
 >;
 
-const fcssClientSlaHistory = z.array(
-  z.object({
-    date: z.iso.date(),
-    averageSla: unitInterval.nullable(),
-    slaTarget: unitInterval,
-    dealsBelowTargetCount: uint53,
-    dealsBelowTargetPercentage: unitInterval.nullable(),
-  })
-);
+const fcssClientSlaHistory = z.object({
+  slaTarget: unitInterval,
+  data: z.array(
+    z.object({
+      date: z.iso.date(),
+      averageSla: unitInterval.nullable(),
+      dealsBelowTargetCount: uint53,
+      dealsBelowTargetPercentage: unitInterval.nullable(),
+    })
+  ),
+});
 export type FcssClientSlaHistory = z.infer<typeof fcssClientSlaHistory>;
 
 // Fetch methods
